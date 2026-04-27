@@ -20,6 +20,10 @@ module.exports = (sequelize, DataTypes) => {
       priority_id: DataTypes.UUID,
       created_by: DataTypes.UUID,
       assigned_to: DataTypes.UUID,
+      solution: {
+        type: DataTypes.TEXT,
+        allowNull: true,
+      },
     },
     {
       sequelize,
