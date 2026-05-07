@@ -9,6 +9,29 @@ module.exports = (sequelize, DataTypes) => {
      */
     static associate(models) {
       // define association here
+      Ticket.belongsTo(models.TicketStatus, {
+        foreignKey: "status_id",
+        as: "status",
+      });
+
+      Ticket.belongsTo(models.TicketPriority, {
+        foreignKey: "priority_id",
+        as: "priority",
+      });
+
+      Ticket.belongsTo(models.User, {
+        foreignKey: "created_by",
+        as: "creator",
+      });
+
+      Ticket.belongsTo(models.User, {
+        foreignKey: "assigned_to",
+        as: "assignee",
+      });
+      Ticket.hasMany(models.TicketLog, {
+        foreignKey: "ticket_id",
+        as: "logs",
+      });
     }
   }
   Ticket.init(
@@ -19,7 +42,10 @@ module.exports = (sequelize, DataTypes) => {
       status_id: DataTypes.UUID,
       priority_id: DataTypes.UUID,
       created_by: DataTypes.UUID,
-      assigned_to: DataTypes.UUID,
+      assigned_to: {
+        type: DataTypes.UUID,
+        allowNull: true,
+      },
       solution: {
         type: DataTypes.TEXT,
         allowNull: true,

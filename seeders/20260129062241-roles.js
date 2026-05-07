@@ -1,5 +1,4 @@
 "use strict";
-const { v4: uuidv4 } = require("uuid");
 
 /** @type {import('sequelize-cli').Migration} */
 module.exports = {
@@ -15,25 +14,25 @@ module.exports = {
      */
     await queryInterface.bulkInsert("roles", [
       {
-        id: uuidv4(),
+        id: "4a3d3fd6-6741-4d5a-883f-9e0ba9951d16",
         name: "ADMIN",
         description: "Administrator role",
-        created_at: new Date(),
-        updated_at: new Date(),
+        createdAt: new Date(),
+        updatedAt: new Date(),
       },
       {
-        id: uuidv4(),
+        id: "d7dbddbe-dcf5-45cb-b740-3c6974a11b4e",
         name: "SUPPORT",
         description: "Support role",
-        created_at: new Date(),
-        updated_at: new Date(),
+        createdAt: new Date(),
+        updatedAt: new Date(),
       },
       {
-        id: uuidv4(),
+        id: "e6518317-2ba6-493b-ac60-f674572871e9",
         name: "USER",
         description: "Regular user role",
-        created_at: new Date(),
-        updated_at: new Date(),
+        createdAt: new Date(),
+        updatedAt: new Date(),
       },
     ]);
   },
