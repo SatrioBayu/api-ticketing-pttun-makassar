@@ -1,4 +1,4 @@
-require("dotenv").config(); // Load environment variables from .env file
+require("dotenv").config();
 
 module.exports = {
   development: {
@@ -8,18 +8,27 @@ module.exports = {
     host: process.env.DB_HOST,
     dialect: "mysql",
   },
+
   test: {
-    username: "root",
-    password: null,
-    database: "database_test",
-    host: "127.0.0.1",
+    username: process.env.DB_USER,
+    password: process.env.DB_PASSWORD,
+    database: process.env.DB_NAME,
+    host: process.env.DB_HOST,
     dialect: "mysql",
   },
+
   production: {
-    username: "root",
-    password: null,
-    database: "database_production",
-    host: "127.0.0.1",
+    username: process.env.AIVEN_DB_USER,
+    password: process.env.AIVEN_DB_PASSWORD,
+    database: process.env.AIVEN_DB_NAME,
+    host: process.env.AIVEN_DB_HOST,
+    port: process.env.AIVEN_PORT,
     dialect: "mysql",
+    dialectOptions: {
+      ssl: {
+        ca: process.env.AIVEN_CA_CERT,
+        rejectUnauthorized: true,
+      },
+    },
   },
 };
