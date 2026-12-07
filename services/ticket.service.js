@@ -243,6 +243,11 @@ exports.assignTicket = async ({ assigned_to, ticketId, actor }) => {
       transaction,
     });
 
+    // Ambil status ticket
+    const currentStatus = await TicketStatus.findByPk(ticket.status_id, {
+      transaction,
+    });
+
     if (!user) {
       throw new AppError("Admin/Support not found", 404);
     }
@@ -267,7 +272,7 @@ exports.assignTicket = async ({ assigned_to, ticketId, actor }) => {
     }
 
     // Assign closed ticket
-    if (ticket.status === "CLOSED") {
+    if (currentStatus.name === "CLOSED") {
       throw new AppError("Cannot assign closed ticket", 400);
     }
 
@@ -349,12 +354,12 @@ exports.updateStatus = async ({ ticketId, statusId, user, solution }) => {
 
     // Cegah update status kalau sudah CLOSED
     if (currentStatus.name === "CLOSED") {
-      throw new AppError("Ticket already closed", 500);
+      throw new AppError("Ticket already closed", 400);
     }
 
     // Cegah update status yang sama
     if (ticket.status_id === statusId) {
-      throw new AppError("Ticket already in this status", 500);
+      throw new AppError("Ticket already in this status", 400);
     }
 
     // Update status hanya bisa dari IN_PROGRESS ke CLOSED
@@ -399,11 +404,11 @@ exports.updateStatus = async ({ ticketId, statusId, user, solution }) => {
       { transaction },
     );
 
-    await ticket.commit();
+    await transaction.commit();
 
     return ticket;
   } catch (error) {
-    transaction.rollback();
+    await transaction.rollback();
     throw error;
   }
 };
@@ -694,57 +699,6 @@ exports.getTicketById = async ({ ticketId, user }) => {
   }
 
   return ticket;
-};
-
-const getLegacyStats = async ({ user }) => {
-  let whereCondition = {};
-
-  if (user.role === "USER") {
-    whereCondition.created_by = user.id;
-  }
-
-  if (user.role === "SUPPORT") {
-    whereCondition.assigned_to = user.id;
-  }
-
-  // 🔥 Ambil semua status (biar bisa mapping id → name)
-  const statuses = await TicketStatus.findAll();
-
-  const statusMap = {};
-  statuses.forEach((s) => {
-    statusMap[s.id] = s.name;
-  });
-
-  // 🔥 Aggregation (single query)
-  const statsRaw = await Ticket.findAll({
-    attributes: ["status_id", [fn("COUNT", col("id")), "total"]],
-    where: whereCondition,
-    group: ["status_id"],
-    raw: true,
-  });
-
-  // 🔄 Mapping hasil ke object
-  const result = {
-    total: 0,
-  };
-
-  // init semua status = 0
-  statuses.forEach((s) => {
-    result[s.name.toLowerCase()] = 0;
-  });
-
-  // isi dari hasil query
-  statsRaw.forEach((item) => {
-    const statusName = statusMap[item.status_id];
-    const key = statusName.toLowerCase();
-
-    const count = parseInt(item.total);
-
-    result[key] = count;
-    result.total += count;
-  });
-
-  return result;
 };
 
 exports.getStats = async ({ user, range = "7d" }) => {
