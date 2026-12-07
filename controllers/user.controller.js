@@ -3,7 +3,7 @@ const userService = require("../services/user.service");
 exports.createUser = async (req, res, next) => {
   try {
     const { name, email, password, role_id } = req.body;
-    if (!name || !email || !password || !role) {
+    if (!name || !email || !password || !role_id) {
       return res.status(400).send({
         message: "name, email, password, and role are required",
       });
