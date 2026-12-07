@@ -83,7 +83,7 @@ exports.updateStatus = async (req, res, next) => {
     }
 
     const ticket = await ticketServices.updateStatus({
-      ticket,
+      ticketId,
       statusId,
       user: req.user,
       solution,
